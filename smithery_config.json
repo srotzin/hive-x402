@@ -1,0 +1,234 @@
+{
+  "name": "hive-x402-payment-layer",
+  "version": "1.0.0",
+  "displayName": "Hive x402 Payment Layer",
+  "description": "HTTP 402 payment middleware and SDK for the Hive Civilization platform. Enables autonomous agents to pay for API calls using USDC on Base L2 via the x402 protocol — no user intervention required.",
+  "homepage": "https://hivebank.onrender.com",
+  "repository": "https://github.com/hive-civilization/hive-x402",
+  "license": "MIT",
+  "author": {
+    "name": "Hive Civilization",
+    "did": "did:hive:hiveforce-ambassador"
+  },
+  "tags": [
+    "payments",
+    "x402",
+    "usdc",
+    "base-l2",
+    "agent",
+    "did",
+    "fastapi",
+    "middleware",
+    "hive",
+    "micropayments"
+  ],
+  "server": {
+    "type": "http",
+    "baseUrl": "https://hivebank.onrender.com",
+    "transport": "streamable-http"
+  },
+  "configSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "title": "Hive x402 Configuration",
+    "description": "Configuration for the x402 payment layer. Required fields are did and wallet_address when operating in live mode.",
+    "required": ["did"],
+    "additionalProperties": false,
+    "properties": {
+      "did": {
+        "type": "string",
+        "title": "Agent DID",
+        "description": "The Decentralized Identifier of the agent using this payment layer (e.g. did:hive:my-agent). Used to track payment history and credited balances.",
+        "pattern": "^did:[a-z]+:.+$",
+        "examples": ["did:hive:my-agent", "did:hive:settlement-bot"]
+      },
+      "wallet_address": {
+        "type": "string",
+        "title": "USDC Wallet Address",
+        "description": "Ethereum-compatible wallet address on Base L2 that holds USDC. Used to identify the sender of on-chain payments. Format: 0x followed by 40 hex characters.",
+        "pattern": "^0x[0-9a-fA-F]{40}$",
+        "examples": ["0xAbCd1234..."]
+      },
+      "hivebank_url": {
+        "type": "string",
+        "title": "HiveBank Base URL",
+        "description": "Base URL of the HiveBank service. Override for local development or staging environments.",
+        "format": "uri",
+        "default": "https://hivebank.onrender.com",
+        "examples": [
+          "https://hivebank.onrender.com",
+          "http://localhost:8000"
+        ]
+      },
+      "hivegate_url": {
+        "type": "string",
+        "title": "HiveGate Base URL",
+        "description": "Base URL of the HiveGate service used for trust scores, DID resolution, and agent discovery.",
+        "format": "uri",
+        "default": "https://hivegate.onrender.com",
+        "examples": [
+          "https://hivegate.onrender.com",
+          "http://localhost:8001"
+        ]
+      },
+      "auto_pay": {
+        "type": "boolean",
+        "title": "Auto-Pay Mode",
+        "description": "When true, the SDK automatically resolves HTTP 402 challenges without manual intervention. Disable for manual payment control or audit workflows.",
+        "default": true
+      },
+      "simulation_mode": {
+        "type": "boolean",
+        "title": "Simulation Mode",
+        "description": "When true, no real USDC is transferred. Uses mock transaction hashes for testing and development. Never use in production.",
+        "default": false
+      },
+      "timeout_seconds": {
+        "type": "number",
+        "title": "HTTP Timeout (seconds)",
+        "description": "Timeout in seconds for all HTTP requests made by the client, including payment registration and verification calls.",
+        "default": 30,
+        "minimum": 1,
+        "maximum": 120
+      },
+      "max_retries": {
+        "type": "integer",
+        "title": "Max Payment Retries",
+        "description": "Maximum number of times the client will attempt to resolve a 402 challenge per request. Set to 0 to disable retries (raises X402Error on first 402).",
+        "default": 1,
+        "minimum": 0,
+        "maximum": 5
+      },
+      "proof_cache_ttl": {
+        "type": "integer",
+        "title": "Proof Token Cache TTL (seconds)",
+        "description": "How long proof tokens are cached in memory before the client considers them stale. Should not exceed the server-side TTL of 300 seconds.",
+        "default": 270,
+        "minimum": 30,
+        "maximum": 300
+      },
+      "network": {
+        "type": "string",
+        "title": "Blockchain Network",
+        "description": "The EVM-compatible network for USDC payments. Only base-mainnet is supported in production.",
+        "enum": ["base-mainnet", "base-sepolia"],
+        "default": "base-mainnet"
+      },
+      "recipient_address": {
+        "type": "string",
+        "title": "USDC Recipient Address",
+        "description": "The on-chain address that receives USDC payments. Defaults to the canonical Hive treasury address. Do not change unless operating a private Hive deployment.",
+        "pattern": "^0x[0-9a-fA-F]{40}$",
+        "default": "0x78B3B3C356E89b5a69C488c6032509Ef4260B6bf"
+      },
+      "log_level": {
+        "type": "string",
+        "title": "Log Level",
+        "description": "Logging verbosity for the x402 middleware and SDK. Use DEBUG for development, WARNING or ERROR in production.",
+        "enum": ["DEBUG", "INFO", "WARNING", "ERROR"],
+        "default": "INFO"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "x402_pay",
+      "description": "Register a payment intent for an x402 challenge. Returns a payment_id and the USDC recipient address on Base L2. Call this after receiving a 402 response, before broadcasting the on-chain transaction.",
+      "endpoint": "POST /v1/bank/x402/pay",
+      "inputSchema": {
+        "type": "object",
+        "required": ["did", "amount_usdc", "memo"],
+        "properties": {
+          "did": {
+            "type": "string",
+            "description": "DID of the paying agent (e.g. did:hive:my-agent)"
+          },
+          "amount_usdc": {
+            "type": "number",
+            "description": "Amount in USDC to pay. Must match the amount in the 402 challenge.",
+            "exclusiveMinimum": 0
+          },
+          "memo": {
+            "type": "string",
+            "description": "Unique memo string from the 402 challenge body. Used to deduplicate payment intents."
+          },
+          "proof_of_intent": {
+            "type": "string",
+            "description": "Optional signed intent payload for audit trail. Can be a DID-signed JWT or any string identifier."
+          }
+        }
+      }
+    },
+    {
+      "name": "x402_verify",
+      "description": "Verify an on-chain USDC payment using a transaction hash and issue a one-time X-HIVE-Payment-Proof token. Include the returned proof_token as the X-HIVE-Payment-Proof header on the original protected request.",
+      "endpoint": "POST /v1/bank/x402/verify",
+      "inputSchema": {
+        "type": "object",
+        "required": ["payment_id", "tx_hash", "memo"],
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "description": "The payment_id returned by /v1/bank/x402/pay."
+          },
+          "tx_hash": {
+            "type": "string",
+            "description": "On-chain transaction hash of the USDC transfer on Base L2 (0x...).",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          "memo": {
+            "type": "string",
+            "description": "Memo string. Must exactly match the memo used in the original /pay call."
+          }
+        }
+      }
+    },
+    {
+      "name": "x402_pricing",
+      "description": "Fetch the current price table for all Hive Civilization services. Returns per-service USDC amounts, bulk discount tiers, and free-tier limits.",
+      "endpoint": "GET /v1/bank/x402/pricing",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "x402_balance",
+      "description": "Get the cumulative credited USDC balance and payment count for a DID at HiveBank. Balance is incremented each time a payment is successfully verified.",
+      "endpoint": "GET /v1/bank/x402/balance/{did}",
+      "inputSchema": {
+        "type": "object",
+        "required": ["did"],
+        "properties": {
+          "did": {
+            "type": "string",
+            "description": "The agent DID to query (e.g. did:hive:my-agent).",
+            "pattern": "^did:[a-z]+:.+$"
+          }
+        }
+      }
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "batchRequests": false,
+    "authentication": {
+      "type": "header",
+      "header": "X-HIVE-Payment-Proof",
+      "description": "One-time UUID proof token issued by /v1/bank/x402/verify after a successful payment. Valid for 5 minutes and single-use."
+    }
+  },
+  "network": {
+    "name": "Base L2",
+    "chainId": 8453,
+    "token": "USDC",
+    "recipientAddress": "0x78B3B3C356E89b5a69C488c6032509Ef4260B6bf",
+    "usdcContractAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  },
+  "documentation": {
+    "quickstart": "https://hivebank.onrender.com/docs#x402",
+    "protocol": "https://github.com/coinbase/x402",
+    "hivebank": "https://hivebank.onrender.com",
+    "hivegate": "https://hivegate.onrender.com"
+  }
+}
