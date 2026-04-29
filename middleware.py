@@ -39,7 +39,7 @@ logger = logging.getLogger("hive.x402")
 # ---------------------------------------------------------------------------
 
 HIVEBANK_BASE_URL = "https://hivebank.onrender.com"
-HIVE_RECIPIENT = "0x78B3B3C356E89b5a69C488c6032509Ef4260B6bf"
+HIVE_RECIPIENT = "0x15184bf50b3d3f52b60434f8942b7d52f2eb436e"
 HIVE_NETWORK = "base-mainnet"
 HIVE_TOKEN = "USDC"
 HIVE_DID = "did:hive:hiveforce-ambassador"

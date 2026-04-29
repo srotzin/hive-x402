@@ -119,7 +119,7 @@
         "title": "USDC Recipient Address",
         "description": "The on-chain address that receives USDC payments. Defaults to the canonical Hive treasury address. Do not change unless operating a private Hive deployment.",
         "pattern": "^0x[0-9a-fA-F]{40}$",
-        "default": "0x78B3B3C356E89b5a69C488c6032509Ef4260B6bf"
+        "default": "0x15184bf50b3d3f52b60434f8942b7d52f2eb436e"
       },
       "log_level": {
         "type": "string",
@@ -222,7 +222,7 @@
     "name": "Base L2",
     "chainId": 8453,
     "token": "USDC",
-    "recipientAddress": "0x78B3B3C356E89b5a69C488c6032509Ef4260B6bf",
+    "recipientAddress": "0x15184bf50b3d3f52b60434f8942b7d52f2eb436e",
     "usdcContractAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
   },
   "documentation": {

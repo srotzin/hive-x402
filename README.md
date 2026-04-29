@@ -159,7 +159,7 @@ client = HiveX402Client(
 
 | Item | Value |
 |---|---|
-| USDC Recipient | `0x78B3B3C356E89b5a69C488c6032509Ef4260B6bf` |
+| USDC Recipient | `0x15184bf50b3d3f52b60434f8942b7d52f2eb436e` |
 | Network | Base L2 (base-mainnet) |
 | Token | USDC |
 | HiveBank | https://hivebank.onrender.com |
@@ -195,7 +195,7 @@ except X402Error as e:
   "network": "base-mainnet",
   "token": "USDC",
   "amount_usdc": 0.001,
-  "recipient": "0x78B3B3C356E89b5a69C488c6032509Ef4260B6bf",
+  "recipient": "0x15184bf50b3d3f52b60434f8942b7d52f2eb436e",
   "memo": "hive-trust_score_lookup-v1-trust-did-1718000000",
   "pay_to": "https://hivebank.onrender.com/v1/bank/x402/pay",
   "verify_at": "https://hivebank.onrender.com/v1/bank/x402/verify",
