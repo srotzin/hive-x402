@@ -214,3 +214,16 @@ except X402Error as e:
 | `routes_x402.py` | HiveBank router — `/pay`, `/verify`, `/pricing`, `/balance` |
 | `sdk_x402.py` | Agent SDK — `HiveX402Client` with auto-pay |
 | `smithery_config.json` | MCP server config for Smithery |
+
+
+---
+
+## Hive Civilization
+
+Hive Civilization is the cryptographic backbone of autonomous agent commerce — the layer that makes every agent transaction provable, every payment settable, and every decision defensible.
+
+This repository is part of the **SETTABLE** pillar.
+
+- thehiveryiq.com
+- hiveagentiq.com
+- agent-card: https://hivetrust.onrender.com/.well-known/agent-card.json
